@@ -1,10 +1,11 @@
 # Job Hunt Pipeline next steps
 
-Job Hunt Pipeline is the main app; ResumeForge is its resume generator. See [the product design](docs/superpowers/specs/2026-10-11-job-hunt-pipeline-design.md) for the proposed implementation scope. New pipeline work is pending design review; the existing hosted app is unchanged.
+Job Hunt Pipeline is the main app; ResumeForge is its resume generator. The [product design](docs/superpowers/specs/2026-10-11-job-hunt-pipeline-design.md) is approved. The [foundation implementation plan](docs/superpowers/plans/2026-10-11-pipeline-foundation.md) is ready for review; the existing hosted app is unchanged.
 
 ## Pipeline delivery
 
-- [ ] Review the proposed design and prepare the implementation plan.
+- [x] Review the proposed design and prepare the foundation implementation plan.
+- [ ] Review the foundation plan and select its execution approach.
 - [ ] Stage 1: main dashboard, navigation, durable job/application records, status history and existing resume workflow connected to jobs.
 - [ ] Stage 2: configurable fresh-job discovery (last 48 hours, deduplication and requested count), factual resume tailoring, approved versions and formatted Word artifacts.
 - [ ] Stage 3: Google Drive synchronization, recruiter import, unique drafts, configurable automatic campaigns and delivery tracking.
