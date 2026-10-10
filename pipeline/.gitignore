@@ -54,3 +54,8 @@ next-env.d.ts
 /.codex/
 /outputs/
 /work/
+
+# The root Python ignore rules must not hide application source.
+!/lib/
+!/lib/**
+*.tsbuildinfo
