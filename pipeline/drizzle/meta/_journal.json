@@ -8,6 +8,13 @@
       "when": 1791663911802,
       "tag": "0000_outgoing_human_cannonball",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1791664018749,
+      "tag": "0001_sleepy_vance_astro",
+      "breakpoints": true
     }
   ]
 }

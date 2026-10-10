@@ -19,3 +19,16 @@ export function validate<T>(schema: z.ZodType<T>, input: unknown): T {
 }
 export function requestKey(value: unknown) { return validate(z.string().min(1).max(100).regex(/^[\w-]+$/), value) }
 export function revisionValue(value: unknown) { return validate(z.number().int().min(0), value) }
+
+export const statuses = ['saved','preparing','ready','applied','interviewing','selected','rejected','withdrawn'] as const
+export type ApplicationStatus = typeof statuses[number]
+export const statusLabels: Record<ApplicationStatus, string> = { saved: 'Saved', preparing: 'Preparing', ready: 'Ready to apply', applied: 'Applied / waiting', interviewing: 'Interviewing', selected: 'Selected', rejected: 'Rejected', withdrawn: 'Withdrawn' }
+export type Application = { jobId: string; status: ApplicationStatus; appliedOn: string | null; notes: string; submittedResumeVersionId: string | null; revision: number }
+export type StatusEvent = { id: string; jobId: string; from: ApplicationStatus | null; to: ApplicationStatus; createdAt: string }
+export type PipelineItem = { job: Job; application: Application }
+const calendarDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
+  const date = new Date(value + 'T00:00:00Z')
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+}, 'Choose a valid calendar date.')
+export const applicationSchema = z.object({ status: z.enum(statuses), appliedOn: calendarDate.nullable(), notes: z.string().max(10_000), submittedResumeVersionId: z.null(), expectedRevision: z.number().int().min(0), requestId: z.string().min(1).max(100).regex(/^[\w-]+$/) })
+export type ApplicationUpdate = z.infer<typeof applicationSchema>

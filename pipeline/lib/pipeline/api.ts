@@ -27,6 +27,13 @@ export async function handleApi(request: Request, owner: string | null, db?: Sql
     if (mutation && request.headers.get('origin') !== url.origin) throw new ApiError(403, 'invalid_origin', 'Please make changes from this app.')
     const body = mutation ? await readBody(request) : null
     const service = new PipelineService(db)
+    if (url.pathname === '/api/applications' && request.method === 'GET') return json({ data: await service.listApplications(owner) })
+    const applicationMatch = url.pathname.match(/^\/api\/jobs\/([\w-]+)\/application$/)
+    if (applicationMatch) {
+      const id = applicationMatch[1]
+      if (request.method === 'GET') return json({ data: { application: await service.getApplication(owner, id), events: await service.listEvents(owner, id) } })
+      if (request.method === 'PATCH') return json({ data: await service.updateApplication(owner, id, body) })
+    }
     const match = url.pathname.match(/^\/api\/jobs(?:\/([\w-]+))?$/)
     if (match) {
       const id = match[1]

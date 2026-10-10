@@ -1,4 +1,4 @@
-import { ApiError, jobSchema, requestKey, revisionValue, validate, type Job } from './contracts'
+import { ApiError, jobSchema, applicationSchema, requestKey, revisionValue, validate, type Job, type Application, type PipelineItem } from './contracts'
 import { Repository, type SqlDatabase } from './repository'
 export class PipelineService {
   readonly repository: Repository
@@ -17,6 +17,30 @@ export class PipelineService {
   }
   getJob(owner: string, id: string) { return this.repository.getJob(owner, id) }
   listJobs(owner: string) { return this.repository.listJobs(owner) }
+  async getApplication(owner: string, id: string) {
+    await this.requireJob(owner, id)
+    const application = await this.repository.getApplication(owner, id)
+    if (!application) throw new ApiError(404, 'not_found', 'Application not found.')
+    return application
+  }
+  async listApplications(owner: string): Promise<PipelineItem[]> {
+    const jobs = await this.listJobs(owner)
+    return Promise.all(jobs.map(async job => ({ job, application: await this.getApplication(owner, job.id) })))
+  }
+  async listEvents(owner: string, id: string) { await this.requireJob(owner, id); return this.repository.listEvents(owner, id) }
+  async updateApplication(owner: string, id: string, raw: unknown): Promise<Application> {
+    await this.requireJob(owner, id)
+    const input = validate(applicationSchema, raw)
+    const fingerprint = JSON.stringify(['updateApplication', id, input])
+    const replay = await this.repository.replay<Application>(owner, input.requestId, fingerprint)
+    if (replay) return replay
+    const current = await this.getApplication(owner, id)
+    if (current.revision !== input.expectedRevision) throw new ApiError(409, 'stale_revision', 'This application changed in another tab. Refresh to see the latest version.')
+    const appliedOn = input.appliedOn ?? current.appliedOn
+    if (input.status === 'applied' && !appliedOn) throw new ApiError(400, 'date_required', 'Add the date you submitted your application.')
+    const next: Application = { jobId: id, status: input.status, appliedOn, notes: input.notes, submittedResumeVersionId: input.submittedResumeVersionId, revision: current.revision + 1 }
+    return this.repository.updateApplication(owner, next, current, input.requestId, fingerprint)
+  }
   async requireJob(owner: string, id: string) {
     const job = await this.getJob(owner, id)
     if (!job) throw new ApiError(404, 'not_found', 'Job not found.')

@@ -8,3 +8,12 @@ export const mutationRequests = sqliteTable('mutation_requests', {
   fingerprint: text('fingerprint').notNull(), response: text('response').notNull(),
   jobId: text('job_id').notNull().references(() => jobs.id, { onDelete: 'cascade' }),
 }, table => [primaryKey({ columns: [table.ownerId, table.requestId] })])
+
+export const applications = sqliteTable('applications', {
+  jobId: text('job_id').primaryKey().references(() => jobs.id, { onDelete: 'cascade' }),
+  ownerId: text('owner_id').notNull(), data: text('data').notNull(), revision: integer('revision').notNull().default(0), lastMutation: text('last_mutation').notNull(),
+}, table => [index('applications_owner').on(table.ownerId)])
+export const statusEvents = sqliteTable('status_events', {
+  id: text('id').primaryKey(), jobId: text('job_id').notNull().references(() => jobs.id, { onDelete: 'cascade' }),
+  ownerId: text('owner_id').notNull(), data: text('data').notNull(), sequence: integer('sequence').notNull(),
+}, table => [index('events_owner_job').on(table.ownerId, table.jobId)])
