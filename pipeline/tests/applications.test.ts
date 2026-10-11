@@ -49,6 +49,7 @@ describe("application lifecycle", () => {
     await service.updateApplication("a", id, {
       ...input,
       status: "interviewing",
+      appliedOn: undefined,
       expectedRevision: 1,
       requestId: "interview",
     });

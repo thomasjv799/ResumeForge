@@ -149,3 +149,66 @@ it("remembers the submitted resume version after reloading the job", async () =>
     version.id,
   );
 });
+it("cancelling extraction ignores the pending file result", async () => {
+  const user = userEvent.setup();
+  render(<ResumeIntake job={job} onSaved={() => {}} />);
+  let finish!: (value: ArrayBuffer) => void;
+  const slow = new File([text], "slow.txt");
+  Object.defineProperty(slow, "arrayBuffer", {
+    value: () =>
+      new Promise<ArrayBuffer>((resolve) => {
+        finish = resolve;
+      }),
+  });
+  await user.upload(screen.getByLabelText("Upload resume"), slow);
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
+  finish(new TextEncoder().encode(text).buffer);
+  await waitFor(() =>
+    expect(
+      screen.getByRole("button", { name: "Choose a resume" }),
+    ).toBeInTheDocument(),
+  );
+  expect(await service.listResumeVersions("a", job.id)).toHaveLength(0);
+});
+it("a late save response cannot attach its result to a different job", async () => {
+  const user = userEvent.setup();
+  const onSaved = vi.fn();
+  const view = render(<ResumeIntake job={job} onSaved={onSaved} />);
+  await user.upload(screen.getByLabelText("Upload resume"), file());
+  await user.click(
+    await screen.findByRole("button", { name: "Allow editing" }),
+  );
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  vi.stubGlobal("fetch", async (path: string, options?: RequestInit) => {
+    const response = await handleApi(
+      new Request("https://site.test" + path, {
+        ...options,
+        headers: { origin: "https://site.test" },
+      }),
+      "a",
+      database.db,
+    );
+    await pending;
+    return response;
+  });
+  await user.click(screen.getByRole("button", { name: "Save to this job" }));
+  await waitFor(async () =>
+    expect(await service.listResumeVersions("a", job.id)).toHaveLength(1),
+  );
+  view.rerender(
+    <ResumeIntake job={{ ...job, id: "another-job" }} onSaved={onSaved} />,
+  );
+  release();
+  await waitFor(() =>
+    expect(
+      screen.getByRole("button", { name: "Choose a resume" }),
+    ).toBeInTheDocument(),
+  );
+  expect(onSaved).not.toHaveBeenCalled();
+  expect(
+    screen.queryByText("Resume version saved to this job."),
+  ).not.toBeInTheDocument();
+});

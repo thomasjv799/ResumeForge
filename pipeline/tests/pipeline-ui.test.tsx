@@ -164,3 +164,88 @@ it("an empty account has an actionable empty state without sample jobs", async (
   ).not.toBeInTheDocument();
   expect(await service.listJobs("a")).toEqual([]);
 });
+it("recovers a committed save after response loss without duplicate history", async () => {
+  const user = userEvent.setup();
+  const job = await service.createJob(
+    "a",
+    {
+      title: "Engineer",
+      company: "Acme",
+      applyUrl: "https://example.com",
+      location: "",
+      description: "",
+    },
+    "job",
+  );
+  render(<JobDetail jobId={job.id} />);
+  await screen.findByLabelText("Application status");
+  const requests: string[] = [];
+  let lost = false;
+  vi.stubGlobal("fetch", async (path: string, options?: RequestInit) => {
+    const response = await handleApi(
+      new Request("https://site.test" + path, {
+        ...options,
+        headers: { origin: "https://site.test" },
+      }),
+      "a",
+      database.db,
+    );
+    if (options?.method === "PATCH") {
+      requests.push(String(options.body));
+      if (!lost) {
+        lost = true;
+        throw new Error("Response lost after commit");
+      }
+    }
+    return response;
+  });
+  await user.selectOptions(
+    screen.getByLabelText("Application status"),
+    "ready",
+  );
+  await user.click(screen.getByRole("button", { name: "Save progress" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    /couldn.t confirm/i,
+  );
+  expect((await service.getApplication("a", job.id)).status).toBe("ready");
+  await user.click(screen.getByRole("button", { name: "Save progress" }));
+  await waitFor(() =>
+    expect(screen.getByText("Progress saved.")).toBeInTheDocument(),
+  );
+  expect(requests).toHaveLength(2);
+  expect(requests[0]).toBe(requests[1]);
+  expect(await service.listEvents("a", job.id)).toHaveLength(2);
+});
+it("clears an incorrect application date when returning a job to Saved", async () => {
+  const user = userEvent.setup();
+  const job = await service.createJob(
+    "a",
+    {
+      title: "Engineer",
+      company: "Acme",
+      applyUrl: "https://example.com",
+      location: "",
+      description: "",
+    },
+    "job",
+  );
+  await service.updateApplication("a", job.id, {
+    status: "applied",
+    appliedOn: "2026-10-11",
+    notes: "",
+    submittedResumeVersionId: null,
+    expectedRevision: 0,
+    requestId: "applied",
+  });
+  render(<JobDetail jobId={job.id} />);
+  await screen.findByLabelText("Application date");
+  await user.selectOptions(
+    screen.getByLabelText("Application status"),
+    "saved",
+  );
+  await user.clear(screen.getByLabelText("Application date"));
+  await user.click(screen.getByRole("button", { name: "Save progress" }));
+  await waitFor(async () =>
+    expect((await service.getApplication("a", job.id)).appliedOn).toBeNull(),
+  );
+});
