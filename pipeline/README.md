@@ -1,6 +1,12 @@
-# vinext-starter
+# Job Hunt Pipeline runtime
 
-A clean full-stack starter running on [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and Drizzle support.
+The main application uses React/TypeScript, Tailwind, Motion and the supported Sites Vinext runtime. D1 stores owner-scoped jobs, applications, status history and immutable resume text versions. Routes require the signed-in Sites identity. Mutation requests require the same origin and use retry keys; application updates also require the latest revision.
+
+Parsing runs in browser memory. Selecting **Save to this job** stores the original and approved extracted text; deleting the job removes all its related records. The reference Word template is excluded from this application and from deployment artifacts. No AI, email or Drive connections are active in Stage 1.
+
+The repository's `pipeline/` directory is canonical. Publication copies it to the existing Site source checkout, preserving its project ID and owner-private audience. Do not publish the repository root or `private-reference/`.
+
+Tests cover ownership, persistence, atomic concurrent updates, retries, nested sign-in return paths, consent, late upload cancellation, and submitted-version ownership. Run `npm test`, `npm run typecheck`, `npm run lint`, and the supported Sites build helper before publication. Visual browser QA remains unverified due to an enforced automation policy.
 
 ## Prerequisites
 

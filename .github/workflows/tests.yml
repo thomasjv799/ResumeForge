@@ -23,5 +23,9 @@ jobs:
         working-directory: frontend
       - run: npm run build && npm test && npm run lint && npm run format:check
         working-directory: frontend
+      - run: npm ci
+        working-directory: pipeline
+      - run: npm run typecheck && npm test && npm run lint && npm run build
+        working-directory: pipeline
       - run: uv sync --frozen
       - run: uv run --frozen python -m pytest -q

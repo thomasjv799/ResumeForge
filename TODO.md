@@ -1,12 +1,12 @@
 # Job Hunt Pipeline next steps
 
-Job Hunt Pipeline is the main app; ResumeForge is its resume generator. The [product design](docs/superpowers/specs/2026-10-11-job-hunt-pipeline-design.md) is approved. The [foundation implementation plan](docs/superpowers/plans/2026-10-11-pipeline-foundation.md) is ready for review; the existing hosted app is unchanged.
+Job Hunt Pipeline is the main app; ResumeForge is its resume generator. The [product design](docs/superpowers/specs/2026-10-11-job-hunt-pipeline-design.md) is approved. The [foundation implementation plan](docs/superpowers/plans/2026-10-11-pipeline-foundation.md) is being delivered as the Stage 1 foundation.
 
 ## Pipeline delivery
 
 - [x] Review the proposed design and prepare the foundation implementation plan.
-- [ ] Review the foundation plan and select its execution approach.
-- [ ] Stage 1: main dashboard, navigation, durable job/application records, status history and existing resume workflow connected to jobs.
+- [x] Review the foundation plan and select its execution approach (direct implementation with an independent review).
+- [x] Stage 1: main dashboard, navigation, durable job/application records, status history and existing resume workflow connected to jobs.
 - [ ] Stage 2: configurable fresh-job discovery (last 48 hours, deduplication and requested count), factual resume tailoring, approved versions and formatted Word artifacts.
 - [ ] Stage 3: Google Drive synchronization, recruiter import, unique drafts, configurable automatic campaigns and delivery tracking.
 - [ ] Configuration: real provider connection checks, protected secrets, expired-connection recovery and campaign controls.
@@ -36,9 +36,10 @@ Job Hunt Pipeline is the main app; ResumeForge is its resume generator. The [pro
 - [ ] Replace the heading-only structure heuristic with explained, tested job-alignment checks. Never present a simulated score as an ATS assessment.
 - [ ] Review parsed fields before generating a formatted resume; handle tables, dates and multi-column reading order.
 - [ ] Recompute analysis on a user-requested review of edits while retaining the original baseline.
-- [ ] Add persistence only with a clear user choice, retention policy and delete controls.
+- [x] Add explicit account saving of resume text with immutable versions and cascading job deletion.
+- [ ] Define retention/expiry and account-wide export/deletion policy before broader rollout.
 - [ ] Mobile, keyboard, screen-reader and Lighthouse checks in an available browser. Earlier automated browser access was blocked by an enforced policy; visual audits remain unverified.
 
 ## Current limits
 
-Files remain in browser memory. No AI requests or resume upload to a server occurs in the new flow. The score checks email and four section keywords, worth 20 points each; it does not assess writing quality or hiring outcomes. The editor downloads text, not a formatted Word file. The private template is a local reference, not yet a deployed template asset. The sample workspace uses fictional data and illustrative scores.
+Files parse in browser memory. Explicitly choosing Save to this job stores original and approved extracted text in the signed-in account. No AI requests occur. The score checks email and four section keywords, worth 20 points each; it does not assess writing quality or hiring outcomes. The editor downloads text, not a formatted Word file. The private template is a local reference, not yet a deployed template asset. The sample workspace uses fictional data and illustrative scores.
