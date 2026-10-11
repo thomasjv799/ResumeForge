@@ -1,4 +1,4 @@
-import { ApiError, jobSchema, applicationSchema, requestKey, revisionValue, validate, type Job, type Application, type PipelineItem } from './contracts'
+import { ApiError, jobSchema, applicationSchema, resumeSchema, requestKey, revisionValue, validate, type Job, type Application, type PipelineItem, type ResumeVersion } from './contracts'
 import { Repository, type SqlDatabase } from './repository'
 export class PipelineService {
   readonly repository: Repository
@@ -35,6 +35,10 @@ export class PipelineService {
     const replay = await this.repository.replay<Application>(owner, input.requestId, fingerprint)
     if (replay) return replay
     const current = await this.getApplication(owner, id)
+    if(input.submittedResumeVersionId) {
+      const version=await this.repository.getResumeVersion(owner,input.submittedResumeVersionId)
+      if(!version||version.jobId!==id)throw new ApiError(400,'invalid_resume','Choose a saved resume version from this job.')
+    }
     if (current.revision !== input.expectedRevision) throw new ApiError(409, 'stale_revision', 'This application changed in another tab. Refresh to see the latest version.')
     const appliedOn = input.appliedOn ?? current.appliedOn
     if (input.status === 'applied' && !appliedOn) throw new ApiError(400, 'date_required', 'Add the date you submitted your application.')
@@ -50,4 +54,17 @@ export class PipelineService {
     await this.requireJob(owner, id)
     return this.repository.deleteJob(owner, id, revisionValue(expectedRevision))
   }
+  async saveResumeVersion(owner:string,jobId:string,raw:unknown):Promise<ResumeVersion> {
+    await this.requireJob(owner,jobId)
+    const input=validate(resumeSchema,raw)
+    const fingerprint=JSON.stringify(['saveResumeVersion',jobId,input])
+    const existing=await this.repository.replay<ResumeVersion>(owner,input.requestId,fingerprint)
+    if(existing)return existing
+    const version={id:crypto.randomUUID(),jobId,fileName:input.fileName,originalText:input.originalText,approvedText:input.approvedText,createdAt:new Date().toISOString()}
+    const saved=await this.repository.saveResumeVersion(owner,version,input.requestId,fingerprint)
+    if(!saved)throw new ApiError(409,'job_changed','This job was removed. Return to your opportunities.')
+    return saved
+  }
+  async getResumeVersion(owner:string,id:string) {const version=await this.repository.getResumeVersion(owner,id);if(!version)throw new ApiError(404,'not_found','Resume version not found.');return version}
+  async listResumeVersions(owner:string,jobId:string) {await this.requireJob(owner,jobId);return this.repository.listResumeVersions(owner,jobId)}
 }

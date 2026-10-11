@@ -30,5 +30,7 @@ const calendarDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
   const date = new Date(value + 'T00:00:00Z')
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
 }, 'Choose a valid calendar date.')
-export const applicationSchema = z.object({ status: z.enum(statuses), appliedOn: calendarDate.nullable(), notes: z.string().max(10_000), submittedResumeVersionId: z.null(), expectedRevision: z.number().int().min(0), requestId: z.string().min(1).max(100).regex(/^[\w-]+$/) })
+export const applicationSchema = z.object({ status: z.enum(statuses), appliedOn: calendarDate.nullable(), notes: z.string().max(10_000), submittedResumeVersionId: z.string().uuid().nullable(), expectedRevision: z.number().int().min(0), requestId: z.string().min(1).max(100).regex(/^[\w-]+$/) })
 export type ApplicationUpdate = z.infer<typeof applicationSchema>
+export type ResumeVersion = {id:string;jobId:string;fileName:string;originalText:string;approvedText:string;createdAt:string}
+export const resumeSchema = z.object({fileName:z.string().min(1).max(255),originalText:z.string().min(1).max(100_000),approvedText:z.string().trim().min(1).max(100_000),requestId:z.string().min(1).max(100).regex(/^[\w-]+$/)})

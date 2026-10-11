@@ -1,4 +1,4 @@
-import { ApiError, type Job, type Application, type StatusEvent } from './contracts'
+import { ApiError, type Job, type Application, type StatusEvent, type ResumeVersion } from './contracts'
 export interface Statement {
   bind(...values: unknown[]): Statement
   first<T>(): Promise<T | null>
@@ -56,5 +56,21 @@ export class Repository {
   async deleteJob(owner: string, id: string, expectedRevision: number) {
     const result = await this.statement('DELETE FROM jobs WHERE owner_id=? AND id=? AND revision=?', owner, id, expectedRevision).run()
     if (!result.meta.changes) throw new ApiError(409, 'stale_revision', 'This job changed. Refresh before deleting it.')
+  }
+  async saveResumeVersion(owner:string,version:ResumeVersion,key:string,fingerprint:string) {
+    await this.db.batch([
+      this.statement('INSERT INTO resume_versions (id,job_id,owner_id,data,created_at) SELECT ?,id,owner_id,?,? FROM jobs WHERE id=? AND owner_id=? AND NOT EXISTS (SELECT 1 FROM mutation_requests WHERE owner_id=? AND request_id=?)', version.id,JSON.stringify(version),version.createdAt,version.jobId,owner,owner,key),
+      this.statement("UPDATE jobs SET data=json_set(data,'$.revision',revision+1,'$.updatedAt',?),revision=revision+1 WHERE owner_id=? AND id=? AND EXISTS (SELECT 1 FROM resume_versions WHERE id=?)",version.createdAt,owner,version.jobId,version.id),
+      this.statement('INSERT OR IGNORE INTO mutation_requests (owner_id,request_id,fingerprint,response,job_id) SELECT owner_id,?,?,data,job_id FROM resume_versions WHERE id=? AND owner_id=?',key,fingerprint,version.id,owner),
+    ])
+    return this.replay<ResumeVersion>(owner,key,fingerprint)
+  }
+  async getResumeVersion(owner:string,id:string):Promise<ResumeVersion|null> {
+    const row=await this.statement('SELECT data FROM resume_versions WHERE owner_id=? AND id=?',owner,id).first<{data:string}>()
+    return row?JSON.parse(row.data):null
+  }
+  async listResumeVersions(owner:string,jobId:string):Promise<ResumeVersion[]> {
+    const rows=await this.statement('SELECT data FROM resume_versions WHERE owner_id=? AND job_id=? ORDER BY created_at DESC,id',owner,jobId).all<{data:string}>()
+    return rows.results.map(row=>JSON.parse(row.data))
   }
 }

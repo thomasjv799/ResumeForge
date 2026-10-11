@@ -17,3 +17,7 @@ export const statusEvents = sqliteTable('status_events', {
   id: text('id').primaryKey(), jobId: text('job_id').notNull().references(() => jobs.id, { onDelete: 'cascade' }),
   ownerId: text('owner_id').notNull(), data: text('data').notNull(), sequence: integer('sequence').notNull(),
 }, table => [index('events_owner_job').on(table.ownerId, table.jobId)])
+export const resumeVersions = sqliteTable('resume_versions', {
+  id: text('id').primaryKey(), jobId: text('job_id').notNull().references(() => jobs.id, { onDelete: 'cascade' }),
+  ownerId: text('owner_id').notNull(), data: text('data').notNull(), createdAt: text('created_at').notNull(),
+}, table => [index('resumes_owner_job').on(table.ownerId, table.jobId)])
