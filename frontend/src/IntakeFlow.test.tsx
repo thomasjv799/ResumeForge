@@ -16,7 +16,8 @@ function resumeFile() {
 
 describe('upload and consent flow', () => {
   it('uses uploaded content and requires consent before editing or downloading changes', async () => {
-    const user = userEvent.setup()
+    // Typing spans animation completion: focus must stay in the editor.
+    const user = userEvent.setup({ delay: 10 })
     const download = vi.spyOn(model, 'downloadText').mockImplementation(() => {})
     render(<App />)
     await user.upload(screen.getByLabelText('Upload resume'), resumeFile())
@@ -30,6 +31,7 @@ describe('upload and consent flow', () => {
     const editor = screen.getByRole('textbox', { name: 'Edit resume text' })
     expect(editor).toHaveValue(original)
     await user.type(editor, '\nAn approved edit.')
+    expect(editor).toHaveFocus()
     await user.click(screen.getByRole('button', { name: 'Download text copy' }))
     expect(download).toHaveBeenCalledWith(original + '\nAn approved edit.', 'my-resume-edited.txt')
     await user.click(screen.getByRole('button', { name: 'Discard changes' }))

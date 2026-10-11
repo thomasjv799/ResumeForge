@@ -27,3 +27,7 @@ An independent reviewer inspected identity/ownership, optimistic concurrency and
 ## Next
 
 See TODO.md for fresh-job discovery, factual job-specific tailoring, template-based Word export, Google Drive and recruiter campaigns. No integration credentials are accepted or stored by placeholder configuration UI.
+
+## CI follow-up
+
+GitHub exposed a focus race in the retained Vite editor: the result animation completed while someone was typing and moved focus to the heading. A typing-delay regression reproduced the failure locally. Heading focus now occurs only when the heading mounts. The complete frontend suite, build, lint and formatting pass after the fix. This change is confined to the retained frontend; the deployed pipeline already focuses its heading on view changes.

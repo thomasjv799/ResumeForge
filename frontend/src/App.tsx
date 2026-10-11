@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react'
 import {
   ArrowRight,
@@ -29,7 +29,7 @@ export default function App() {
   const [notice, setNotice] = useState('')
   const request = useRef(0)
   const input = useRef<HTMLInputElement>(null)
-  const heading = useRef<HTMLHeadingElement>(null)
+  const focusHeading = useCallback((node: HTMLHeadingElement | null) => node?.focus(), [])
   const reduced = useReducedMotion()
   useEffect(
     () => () => {
@@ -155,14 +155,13 @@ export default function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: reduced ? 0 : 0.2 }}
-            onAnimationComplete={() => heading.current?.focus()}
           >
             {view === 'upload' && (
               <div className="grid gap-12 lg:grid-cols-[1.3fr_.7fr] lg:gap-20">
                 <section>
                   <p className="eyebrow mb-4 text-accent">A stronger next chapter</p>
                   <h1
-                    ref={heading}
+                    ref={focusHeading}
                     tabIndex={-1}
                     className="max-w-xl text-4xl leading-[1.15] font-semibold tracking-[-1.8px] outline-none sm:text-5xl"
                   >
@@ -288,7 +287,7 @@ export default function App() {
                   />
                 </div>
                 <h1
-                  ref={heading}
+                  ref={focusHeading}
                   tabIndex={-1}
                   className="text-3xl font-semibold tracking-tight outline-none"
                 >
@@ -327,7 +326,7 @@ export default function App() {
                   <div>
                     <p className="eyebrow mb-3 text-accent">Your starting point, understood</p>
                     <h1
-                      ref={heading}
+                      ref={focusHeading}
                       tabIndex={-1}
                       className="text-3xl font-semibold tracking-tight outline-none sm:text-4xl"
                     >
