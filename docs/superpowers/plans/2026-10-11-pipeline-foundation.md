@@ -1,6 +1,6 @@
 # Job Hunt Pipeline Foundation Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Make Job Hunt Pipeline the main hosted app with durable jobs, application tracking and the existing ResumeForge workflow attached to each job.
 
@@ -48,11 +48,11 @@
 
 **Interfaces:** `JobInput = {title:string; company:string; location:string; applyUrl:string; description:string}`. `Job = JobInput & {id:string; ownerId:string; createdAt:string; updatedAt:string; revision:number}`. `createJob(ownerId, input, requestId): Promise<Job>`, `listJobs(ownerId): Promise<Job[]>`, `getJob(ownerId,id): Promise<Job|null>`, `deleteJob(ownerId,id,expectedRevision): Promise<void>`. `POST /api/jobs`, `GET /api/jobs`, `GET/DELETE /api/jobs/:id` return JSON envelopes `{data}` or `{error:{code,message}}`.
 
-- [ ] Write failing tests: unauthenticated API requests return 401; user B receives 404 for user A's ID; listing B's jobs omits A's records; delete cannot cross ownership; creating then reading through a fresh repository returns the saved job.
-- [ ] Run `npm test -- tests/jobs.test.ts tests/database.test.ts` inside `pipeline/`; confirm missing implementations fail.
-- [ ] Configure the supported starter's `DB` binding and retained Sites identity helper. Create `jobs` and `mutation_requests` tables with owner-scoped indexes. Accept only HTTP(S) apply links, nonempty title/company (max 200 characters), location max 200, URL max 2,048 and description max 50,000. Reject oversized request bodies before parsing; require same-origin requests for mutations. Return only the current user's records.
-- [ ] Use the bundled local D1 migration procedure; run the tests against a local database as well as API fixtures. Confirm records survive a fresh connection and failures return structured errors.
-- [ ] Commit the starter and protected job-record implementation together, excluding generated output, local database state and credentials.
+- [x] Write failing tests: unauthenticated API requests return 401; user B receives 404 for user A's ID; listing B's jobs omits A's records; delete cannot cross ownership; creating then reading through a fresh repository returns the saved job.
+- [x] Run `npm test -- tests/jobs.test.ts tests/database.test.ts` inside `pipeline/`; confirm missing implementations fail.
+- [x] Configure the supported starter's `DB` binding and retained Sites identity helper. Create `jobs` and `mutation_requests` tables with owner-scoped indexes. Accept only HTTP(S) apply links, nonempty title/company (max 200 characters), location max 200, URL max 2,048 and description max 50,000. Reject oversized request bodies before parsing; require same-origin requests for mutations. Return only the current user's records.
+- [x] Use the bundled local D1 migration procedure; run the tests against a local database as well as API fixtures. Confirm records survive a fresh connection and failures return structured errors.
+- [x] Commit the starter and protected job-record implementation together, excluding generated output, local database state and credentials.
 
 ## Task 2: Application lifecycle and history
 
@@ -60,11 +60,11 @@
 
 **Interfaces:** `ApplicationStatus = 'saved'|'preparing'|'ready'|'applied'|'interviewing'|'selected'|'rejected'|'withdrawn'`. `Application = {jobId:string; status:ApplicationStatus; appliedOn:string|null; notes:string; submittedResumeVersionId:string|null; revision:number}`. `StatusEvent = {id:string; jobId:string; from:ApplicationStatus|null; to:ApplicationStatus; createdAt:string}`. `updateApplication(ownerId,jobId,{status,appliedOn,notes,submittedResumeVersionId,expectedRevision,requestId}): Promise<Application>`. Dates are validated calendar dates (`YYYY-MM-DD`), independent of UTC event timestamps.
 
-- [ ] Write failing tests: new jobs begin Saved with one history event; marking Applied requires an application date; later statuses preserve that date; notes-only edits add no status event; stale revisions return 409; a repeated request ID returns the original result with no duplicate event. Require `submittedResumeVersionId` to be null until Task 4 adds version storage and ownership validation.
-- [ ] Run `npm test -- tests/applications.test.ts` and confirm the new assertions fail.
-- [ ] Add one application record per job and append-only status events. Implement optimistic concurrency, request-ID deduplication and atomic record/history updates using D1-supported transactions or batches; do not rely on an in-memory lock. Keep a unique owner/request-ID constraint and verify payload equality when a request ID is reused. Delete a job and its related records together.
-- [ ] Run lifecycle and database tests, including two concurrent mutations from the same revision: exactly one succeeds and the other conflicts without partial history.
-- [ ] Commit the lifecycle, migrations and tests.
+- [x] Write failing tests: new jobs begin Saved with one history event; marking Applied requires an application date; later statuses preserve that date; notes-only edits add no status event; stale revisions return 409; a repeated request ID returns the original result with no duplicate event. Require `submittedResumeVersionId` to be null until Task 4 adds version storage and ownership validation.
+- [x] Run `npm test -- tests/applications.test.ts` and confirm the new assertions fail.
+- [x] Add one application record per job and append-only status events. Implement optimistic concurrency, request-ID deduplication and atomic record/history updates using D1-supported transactions or batches; do not rely on an in-memory lock. Keep a unique owner/request-ID constraint and verify payload equality when a request ID is reused. Delete a job and its related records together.
+- [x] Run lifecycle and database tests, including two concurrent mutations from the same revision: exactly one succeeds and the other conflicts without partial history.
+- [x] Commit the lifecycle, migrations and tests.
 
 ## Task 3: Main dashboard and tracker interface
 
@@ -72,11 +72,11 @@
 
 **Interfaces:** The client consumes Tasks 1–2 API envelopes. `JobForm({onSaved:(job:Job)=>void})`; `StatusEditor({jobId,application,onSaved})`; `ApplicationBoard({items:Array<{job:Job;application:Application}>})`. Navigation: Dashboard, Jobs, Applications, Resume Generator, Outreach, Configuration.
 
-- [ ] Write failing component tests: add a job and see it in the dashboard; reloading fetches persisted records; Apply opens its validated URL without a mutation; explicitly marking Applied submits the chosen date; failed updates keep old status and show a retryable message; conflicting updates invite refresh instead of silently overwriting.
-- [ ] Run `npm test -- tests/pipeline-ui.test.tsx` and confirm failures.
-- [ ] Build the shell in the existing neutral/violet visual language. Dashboard counts derive from stored records. Provide Add job, job detail, notes, filters, list and board views, loading/error/empty states, and dated history. Enable keyboard-operated status changes without requiring dragging. Outreach and Configuration explain forthcoming integrations and contain no fake connected state or nonfunctional secret storage form.
-- [ ] Run component tests. Inspect mobile widths, keyboard focus and reduced-motion behavior with the supported browser if available; record any verification block without a workaround.
-- [ ] Commit the working dashboard and tracker UI.
+- [x] Write failing component tests: add a job and see it in the dashboard; reloading fetches persisted records; Apply opens its validated URL without a mutation; explicitly marking Applied submits the chosen date; failed updates keep old status and show a retryable message; conflicting updates invite refresh instead of silently overwriting.
+- [x] Run `npm test -- tests/pipeline-ui.test.tsx` and confirm failures.
+- [x] Build the shell in the existing neutral/violet visual language. Dashboard counts derive from stored records. Provide Add job, job detail, notes, filters, list and board views, loading/error/empty states, and dated history. Enable keyboard-operated status changes without requiring dragging. Outreach and Configuration explain forthcoming integrations and contain no fake connected state or nonfunctional secret storage form.
+- [x] Run component tests. Inspect mobile widths, keyboard focus and reduced-motion behavior with the supported browser if available; record any verification block without a workaround.
+- [x] Commit the working dashboard and tracker UI.
 
 ## Task 4: Attach approved resume text to a job
 
@@ -84,11 +84,11 @@
 
 **Interfaces:** `ResumeVersion = {id:string; jobId:string; fileName:string; originalText:string; approvedText:string; createdAt:string}`. `saveResumeVersion(ownerId,jobId,{fileName,originalText,approvedText,requestId}): Promise<ResumeVersion>`; `listResumeVersions(ownerId,jobId): Promise<ResumeVersion[]>`. Text fields have the existing 100,000-character limit. Versions are immutable; subsequent saves create new versions. Stage 1 persists approved extracted text, not a claim of formatted DOCX generation.
 
-- [ ] Port the existing extraction/consent tests, then add failing cases: save is unavailable before edit permission; explicit Save to this job stores the right text and job ID; duplicate saves with the same request ID create one version; switching jobs ignores an earlier upload/save completion; another user cannot fetch a version; deleting a job removes related text and history.
-- [ ] Run `npm test -- tests/resume-link.test.tsx tests/resume-storage.test.ts`; confirm new behavior fails before implementation.
-- [ ] Extract intake into a reusable client component, preserving Word handling, cancellation and reduced motion. Update privacy copy: parsing is local, and selecting Save to this job stores text in the user's account. Add save, version list, text download and submitted-version selection to the job workspace. Keep original text distinct from approved text; preserve the current consent and discard behavior. Do not expose the retained local template or claim AI tailoring exists.
-- [ ] Run old and new extraction/consent tests plus persistence and ownership tests. Confirm a saved version can be opened from a fresh session and assigned only to its own application.
-- [ ] Commit the job-linked resume flow.
+- [x] Port the existing extraction/consent tests, then add failing cases: save is unavailable before edit permission; explicit Save to this job stores the right text and job ID; duplicate saves with the same request ID create one version; switching jobs ignores an earlier upload/save completion; another user cannot fetch a version; deleting a job removes related text and history.
+- [x] Run `npm test -- tests/resume-link.test.tsx tests/resume-storage.test.ts`; confirm new behavior fails before implementation.
+- [x] Extract intake into a reusable client component, preserving Word handling, cancellation and reduced motion. Update privacy copy: parsing is local, and selecting Save to this job stores text in the user's account. Add save, version list, text download and submitted-version selection to the job workspace. Keep original text distinct from approved text; preserve the current consent and discard behavior. Do not expose the retained local template or claim AI tailoring exists.
+- [x] Run old and new extraction/consent tests plus persistence and ownership tests. Confirm a saved version can be opened from a fresh session and assigned only to its own application.
+- [x] Commit the job-linked resume flow.
 
 ## Task 5: Verify, migrate the existing Site and hand off
 
@@ -96,11 +96,11 @@
 
 **Interfaces:** Existing Site project ID and audience remain unchanged. Production routes from Tasks 1–4 serve authenticated user-owned data. The legacy frontend and Python API continue to pass their current checks.
 
-- [ ] Add deployment-contract tests: a direct nested job URL renders or signs in with the same return path; anonymous API requests are denied; a missing DB binding gives a controlled service error; empty accounts show useful empty states rather than samples.
-- [ ] Extend CI to install, build and test `pipeline/` alongside the existing frontend and Python checks. Run the complete required checks once after final changes; expected outcome is all relevant tests passing and successful production bundles.
-- [ ] Open the existing Site through its source workflow, preserve project identity and audience, port the completed starter application into that checkout, and generate/validate migrations. Do not create another Site. Preserve the private local reference template outside the publish artifact.
-- [ ] Apply local migration verification, build and package with the supported Sites helpers, publish, and wait for a successful native deployment result. Check authenticated persistence using the supported app surface when available; if live verification is blocked, report that limit rather than claiming it passed.
-- [ ] Update the existing draft PR, attach it if needed, update TODO completion states, and return the deployed URL with a concise list of working features and the remaining Stage 2/3 integrations.
+- [x] Add deployment-contract tests: a direct nested job URL renders or signs in with the same return path; anonymous API requests are denied; a missing DB binding gives a controlled service error; empty accounts show useful empty states rather than samples.
+- [x] Extend CI to install, build and test `pipeline/` alongside the existing frontend and Python checks. Run the complete required checks once after final changes; expected outcome is all relevant tests passing and successful production bundles.
+- [x] Open the existing Site through its source workflow, preserve project identity and audience, port the completed starter application into that checkout, and generate/validate migrations. Do not create another Site. Preserve the private local reference template outside the publish artifact.
+- [x] Apply local migration verification, build and package with the supported Sites helpers, publish, and wait for a successful native deployment result. Check authenticated persistence using the supported app surface when available; if live verification is blocked, report that limit rather than claiming it passed.
+- [x] Update the existing draft PR, attach it if needed, update TODO completion states, and return the deployed URL with a concise list of working features and the remaining Stage 2/3 integrations.
 
 ## Self-review and handoff
 

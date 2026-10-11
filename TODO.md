@@ -1,6 +1,6 @@
 # Job Hunt Pipeline next steps
 
-Job Hunt Pipeline is the main app; ResumeForge is its resume generator. The [product design](docs/superpowers/specs/2026-10-11-job-hunt-pipeline-design.md) is approved. The [foundation implementation plan](docs/superpowers/plans/2026-10-11-pipeline-foundation.md) is being delivered as the Stage 1 foundation.
+Job Hunt Pipeline is the main app; ResumeForge is its resume generator. The [product design](docs/superpowers/specs/2026-10-11-job-hunt-pipeline-design.md) is approved. The [foundation implementation plan](docs/superpowers/plans/2026-10-11-pipeline-foundation.md) is complete and published to the existing private Site.
 
 ## Pipeline delivery
 
@@ -23,6 +23,8 @@ Job Hunt Pipeline is the main app; ResumeForge is its resume generator. The [pro
 - [x] Keep existing fictional sample edit-review flow and backend LaTeX parser.
 
 ## Next — highest priority
+
+Stage 2 starts with a focused plan for job discovery and factual tailoring. Automated discovery, formatted Word output, Drive and email are not active yet.
 
 - [ ] Template-based DOCX export. Use the retained reference at `private-reference/professional-resume-template.docx`; preserve fonts, spacing, layout and page breaks. Render and inspect the result before shipping.
 - [ ] Map verified user fields into the template's contact header, professional overview, work experience, education and skills. Template instructions, example achievements, names and metrics must never become user facts.
