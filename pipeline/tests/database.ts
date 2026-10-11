@@ -1,4 +1,9 @@
-import { DatabaseSync } from "node:sqlite";
+import { createRequire } from "node:module";
+// Node 22 supports node:sqlite but omits it from builtinModules, which
+// Vitest uses for jsdom externalization. Load the native module directly.
+const { DatabaseSync } = createRequire(import.meta.url)(
+  "node:sqlite",
+) as typeof import("node:sqlite");
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 

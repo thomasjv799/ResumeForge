@@ -31,3 +31,5 @@ See TODO.md for fresh-job discovery, factual job-specific tailoring, template-ba
 ## CI follow-up
 
 GitHub exposed a focus race in the retained Vite editor: the result animation completed while someone was typing and moved focus to the heading. A typing-delay regression reproduced the failure locally. Heading focus now occurs only when the heading mounts. The complete frontend suite, build, lint and formatting pass after the fix. This change is confined to the retained frontend; the deployed pipeline already focuses its heading on view changes.
+
+The Node 22 CI runtime also exposed Vitest's handling of `node:sqlite` in jsdom tests. The native SQLite test helper now loads the module directly with `createRequire`; all 30 pipeline tests pass on Node 22, with TypeScript and lint clean. Production code and dependencies are unchanged.
