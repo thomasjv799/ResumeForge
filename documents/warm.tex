@@ -1,0 +1,52 @@
+% Compiled once while the image is built, so the packages resumes commonly use are available offline.
+\documentclass[letterpaper,11pt]{article}
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage[margin=0.7in]{geometry}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{xcolor}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{ragged2e}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{fontawesome5}
+\usepackage{fontawesome}
+\usepackage{parskip}
+\usepackage{setspace}
+\usepackage{xifthen}
+\usepackage{ifthen}
+\usepackage{calc}
+\usepackage{microtype}
+\usepackage{textcomp}
+\usepackage{charter}
+\usepackage{lmodern}
+\usepackage{fontspec}
+\usepackage{changepage}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\usepackage{paracol}
+\usepackage{lastpage}
+\usepackage{soul}
+\usepackage{url}
+\begin{document}
+\pagestyle{fancy}\fancyhf{}
+\section{Regular \textbf{bold} \textit{italic} \textsc{small caps} \texttt{mono} \textsf{sans}}
+{\Huge\scshape Name} {\LARGE\bfseries Name} {\Large\itshape Name} {\large\ttfamily a} {\small\bfseries a\itshape b} {\footnotesize a} {\scriptsize a} {\tiny a}
+{\fontfamily{lmss}\selectfont sans \textbf{bold} \textit{italic} \Large large \textbf{bold} \Huge huge \textbf{bold} \small small \textbf{bold}}
+$\bullet$ $|$ $\vcenter{\hbox{\tiny$\bullet$}}$ $\cdot$ -- --- \faPhone\ \faGithub\ \faLinkedin\ \faEnvelope\ \Letter\ é ü ñ ç – — ’ “ ” •
+\begin{itemize}[leftmargin=0.15in,label={}]\item \href{https://example.com}{\underline{link}}\end{itemize}
+\begin{itemize}\item one\begin{itemize}\item two\end{itemize}\end{itemize}
+\begin{enumerate}\item one\end{enumerate}
+\begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}\textbf{a} & b \\\end{tabular*}
+\end{document}
