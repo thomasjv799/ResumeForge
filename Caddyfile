@@ -1,0 +1,16 @@
+{
+	admin off
+	auto_https off
+}
+
+# Answers only to its own name, so another site can't point its address here.
+{$SITE_ADDRESS:http://localhost:8080} {
+	request_body {
+		max_size 6MB
+	}
+	encode zstd gzip
+
+	@connector path /mcp /mcp/* /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/*
+	reverse_proxy @connector backend:8000
+	reverse_proxy web:3000
+}

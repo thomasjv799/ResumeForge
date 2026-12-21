@@ -1,0 +1,93 @@
+# docker compose up --build   → http://localhost:8080
+# Works with no settings. To add AI, Google sign-in or limits, copy .env.example to .env.
+
+x-backend: &backend
+  build: ./backend
+  image: resume-forge-backend
+  environment: &backend-settings
+    DATABASE_URL: ${DATABASE_URL:-postgresql://postgres:local-only@db:5432/postgres}
+    DOCUMENTS_URL: http://documents:8001
+    SITE_URL: ${SITE_URL:-http://localhost:8080}
+    AUTH_MODE: ${AUTH_MODE:-local}
+    # Local mode only runs on this computer, where anyone can sign in anyway.
+    LOCAL_AUTH_SECRET: ${LOCAL_AUTH_SECRET:-local-trial-only-this-is-not-a-real-secret}
+    SUPABASE_URL: ${SUPABASE_URL:-}
+    AI_BASE_URL: ${AI_BASE_URL:-https://openrouter.ai/api/v1}
+    AI_API_KEY: ${AI_API_KEY:-}
+    AI_MODEL: ${AI_MODEL:-}
+    AI_CHECK_MODEL: ${AI_CHECK_MODEL:-}
+    AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-120}
+    DAILY_TAILORINGS: ${DAILY_TAILORINGS:-5}
+    DAILY_MESSAGES: ${DAILY_MESSAGES:-30}
+    MONTHLY_AI_BUDGET_USD: ${MONTHLY_AI_BUDGET_USD:-20}
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    ports: ["127.0.0.1:${PORT:-8080}:8080"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro"]
+    depends_on:
+      web: { condition: service_healthy }
+      backend: { condition: service_healthy }
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    image: resume-forge-web
+    environment:
+      BACKEND_URL: http://backend:8000
+      SITE_URL: ${SITE_URL:-http://localhost:8080}
+      AUTH_MODE: ${AUTH_MODE:-local}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  backend:
+    <<: *backend
+    networks: [default, sealed]
+    # Lets AI_BASE_URL point at a model running on this computer.
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      documents: { condition: service_healthy }
+    restart: unless-stopped
+
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  # Opens files from strangers, so it gets no internet, no secrets and no writable disk.
+  documents:
+    build: ./documents
+    image: resume-forge-documents
+    networks: [sealed]
+    read_only: true
+    tmpfs: ["/tmp:size=256m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 128
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_PASSWORD: local-only }
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+networks:
+  sealed: { internal: true }
+
+volumes:
+  data:

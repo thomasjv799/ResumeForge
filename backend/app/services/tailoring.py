@@ -97,8 +97,10 @@ def start(db: Session, ai: AI, owner: UUID, resume_id: UUID, job_id: UUID, entra
     version = resumes.latest(db, resume)
     if not resumes.pieces(version):
         raise Invalid("We couldn't find any lines to edit in this resume.")
-    if len(job.description.strip()) < 40:
+    if not job.description.strip():
         raise Invalid("Add the job description first.")
+    if len(job.description.strip()) < 40:
+        raise Invalid("The job description is too short. Paste the whole posting.")
     limits.one_at_a_time(db, owner)
     limits.check_tailorings(db, ai.settings, owner)
     if ai.enabled and entrance == "site":

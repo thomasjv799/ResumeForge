@@ -1,19 +1,28 @@
 # Changelog
 
-All notable changes to ResumeAlign AI will be documented in this file.
+All notable changes to Resume Forge will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [Unreleased]
-> Changes staged for the next release
+## [0.2.0] - 2026-12-22
 
-### Planned
-- LaTeX resume parser (`app/services/parser/latex.py`)
-- AI alignment engine (Claude API integration)
-- ATS scoring algorithm
+### Added
+- Website: dashboard, job board, resumes, edit review with a PDF preview, assistant and settings
+- LaTeX, PDF and Word resumes, three templates, and PDF, Word and `.tex` downloads
+- Tailoring that flags any claim the person never made, with a match score
+- MCP connector for Claude and other AI apps
+- Google sign-in through Supabase, and a local mode that needs no accounts
+- Daily limits and a monthly AI spending cap
+- `docker compose up --build` runs everything
+
+### Changed
+- Job links: Greenhouse and Lever feeds and ordinary pages. LinkedIn and Workday text is pasted
+
+### Removed
+- The browser scraper
 
 ---
 
