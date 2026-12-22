@@ -26,6 +26,8 @@ x-backend: &backend
 services:
   caddy:
     image: caddy:2-alpine
+    user: "1000:1000"
+    environment: { XDG_DATA_HOME: /tmp, XDG_CONFIG_HOME: /tmp }
     ports: ["127.0.0.1:${PORT:-8080}:8080"]
     volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro"]
     depends_on:
