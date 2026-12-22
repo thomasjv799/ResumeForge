@@ -38,7 +38,7 @@ user can read another user's records, or when AI spending has no ceiling.
 ```
 Run everything:   docker compose up --build        → http://localhost:8080
 Backend tests:    cd backend && uv run pytest -q
-Documents tests:  cd documents && uv run pytest -q
+Documents tests:  docker build --target test -t rf-documents-test documents && docker run --rm --network none rf-documents-test
 Website checks:   cd web && npm test && npm run lint && npm run typecheck && npm run build
 API types:        cd backend && uv run python -m scripts.export_openapi && cd ../web && npm run api:types
 Whole-app check:  scripts/smoke.sh

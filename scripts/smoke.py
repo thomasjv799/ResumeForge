@@ -11,7 +11,7 @@ TEX = rb"""\documentclass[11pt]{article}
 \begin{document}
 \section{Experience}
 \begin{itemize}
-\item Helped move reports to K8s, cutting run time by 30\%
+\item Helped move reports to K8s, cutting run time by 30\% \textit{\small 2021, \textbf{Austin}} \textsc{Lead}
 \end{itemize}
 \end{document}
 """

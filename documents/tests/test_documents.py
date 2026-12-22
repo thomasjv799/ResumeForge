@@ -44,6 +44,14 @@ def test_the_common_pdftex_lines_do_not_break_the_build():
     assert client.post("/pdf", json={"source": source}).status_code == 200
 
 
+@pytest.mark.parametrize("size", ["10pt", "11pt", "12pt"])
+def test_the_default_fonts_are_all_here(size):
+    words = r"\textit{a \textbf{b}} \textsc{c \textbf{d}} \textsl{e} \texttt{f \textit{g}} \textsf{h \textbf{i}} \emph{j} $x^2 \pm y$ "
+    body = "".join(rf"{{\{s} {words}}}" for s in ("tiny", "scriptsize", "footnotesize", "small", "large", "Large", "LARGE", "huge", "Huge"))
+    response = client.post("/pdf", json={"source": rf"\documentclass[{size}]{{article}}\begin{{document}}{body}\end{{document}}"})
+    assert response.status_code == 200, response.text
+
+
 def test_errors_name_the_line():
     source = "\\documentclass{article}\n\\begin{document}\nFine\n\\nosuchcommand\n\\end{document}"
     response = client.post("/pdf", json={"source": source})
