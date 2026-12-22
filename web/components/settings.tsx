@@ -4,6 +4,7 @@ import { signOut } from "@/app/actions";
 import { call, download } from "@/lib/client";
 import type { Me } from "@/lib/types";
 import { ConfirmButton, Problem, useAction } from "./ui";
+import { ResetTime } from "./when";
 
 function Code({ children }: { children: string }) {
   const [copied, setCopied] = useState(false);
@@ -51,7 +52,7 @@ export function Settings({ me }: { me: Me }) {
           <dt className="text-muted">Signed in as</dt><dd className="break-words">{me.display_name && `${me.display_name}, `}{me.email}</dd>
           <dt className="text-muted">Tailorings today</dt><dd>{me.tailorings_used} of {me.tailorings_limit}</dd>
           <dt className="text-muted">Assistant messages today</dt><dd>{me.messages_used} of {me.messages_limit}</dd>
-          <dt className="text-muted">Resets</dt><dd suppressHydrationWarning>{new Date(me.resets_at).toLocaleString([], { weekday: "long", hour: "numeric", minute: "2-digit" })}</dd>
+          <dt className="text-muted">Resets</dt><dd>Every day at <ResetTime at={me.resets_at} /></dd>
           <dt className="text-muted">AI</dt><dd>{me.ai_connected ? me.ai_model : "Not connected"}</dd>
         </dl>
       </section>

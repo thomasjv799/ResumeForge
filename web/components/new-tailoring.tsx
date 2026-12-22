@@ -5,6 +5,7 @@ import { useState } from "react";
 import { call } from "@/lib/client";
 import type { Job, Me, Resume, Tailoring } from "@/lib/types";
 import { Problem, useAction } from "./ui";
+import { ResetTime } from "./when";
 
 export function NewTailoring({ me, jobs, resumes, job, resume }: { me: Me; jobs: Job[]; resumes: Resume[]; job?: string; resume?: string }) {
   const router = useRouter();
@@ -14,7 +15,6 @@ export function NewTailoring({ me, jobs, resumes, job, resume }: { me: Me; jobs:
   const { busy, problem, run } = useAction();
   const chosen = jobs.find((j) => j.id === jobId);
   const left = Math.max(0, me.tailorings_limit - me.tailorings_used);
-  const reset = new Date(me.resets_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   const start = () => run("start", async () => {
     const made = await call<Tailoring>("POST", "/tailorings", { resume_id: resumeId, job_id: jobId });
     router.push(`/tailorings/${made.id}`);
@@ -43,8 +43,8 @@ export function NewTailoring({ me, jobs, resumes, job, resume }: { me: Me; jobs:
       <Problem>{problem}</Problem>
       <div className="flex flex-wrap items-center gap-4">
         <button className="btn btn-primary" disabled={!!busy || !resumeId || !chosen?.description || left === 0}>{busy ? "Starting…" : "Start tailoring"}</button>
-        <p className="text-sm text-muted" suppressHydrationWarning>
-          {left ? `${left} of ${me.tailorings_limit} left today` : `You've used today's ${me.tailorings_limit}. More at ${reset}. Your saved work stays open.`}
+        <p className="text-sm text-muted">
+          {left ? `${left} of ${me.tailorings_limit} left today` : <>You&apos;ve used today&apos;s {me.tailorings_limit}. More at <ResetTime at={me.resets_at} />. Your saved work stays open.</>}
         </p>
       </div>
     </form>

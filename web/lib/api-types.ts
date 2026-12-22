@@ -1037,6 +1037,8 @@ export interface components {
              * @enum {string}
              */
             status: "running" | "ready" | "failed";
+            /** Saved */
+            saved: boolean;
             /**
              * Created At
              * Format: date-time

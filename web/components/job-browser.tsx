@@ -4,10 +4,11 @@ import { useState } from "react";
 import { day } from "@/lib/format";
 import { STATUSES, type Job, type Status } from "@/lib/types";
 import { StatusBadge } from "./ui";
+import { When } from "./when";
 
 function Board({ jobs }: { jobs: Job[] }) {
   return (
-    <div className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-4 sm:-mx-8 sm:px-8" tabIndex={0} role="region" aria-label="Jobs by status">
+    <div className="-mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-4 sm:-mx-8 sm:scroll-px-8 sm:px-8" tabIndex={0} role="region" aria-label="Jobs by status">
       {(Object.keys(STATUSES) as Status[]).map((status) => {
         const here = jobs.filter((job) => job.status === status);
         return (
@@ -42,7 +43,7 @@ function List({ jobs }: { jobs: Job[] }) {
               <span className="block truncate text-xs text-muted">{job.company}{job.location && `, ${job.location}`}</span>
             </span>
             <span className="flex shrink-0 items-center gap-4">
-              <span className="hidden text-xs text-muted sm:inline">{job.applied_on ? `Applied ${day(job.applied_on)}` : `Saved ${day(job.created_at)}`}</span>
+              <span className="hidden text-xs text-muted sm:inline">{job.applied_on ? `Applied ${day(job.applied_on)}` : <>Saved <When at={job.created_at} /></>}</span>
               <StatusBadge status={job.status} />
             </span>
           </Link>

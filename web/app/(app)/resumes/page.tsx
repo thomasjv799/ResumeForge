@@ -3,8 +3,8 @@ import Link from "next/link";
 import { Facts } from "@/components/facts";
 import { ResumeUpload } from "@/components/resume-upload";
 import { PageHeader } from "@/components/ui";
+import { When } from "@/components/when";
 import { load } from "@/lib/api";
-import { day } from "@/lib/format";
 import type { Fact, Resume } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Resumes" };
@@ -23,7 +23,7 @@ export default async function Resumes() {
               <Link href={`/resumes/${resume.id}`} className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-canvas">
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-medium">{resume.name}</span>
-                  <span className="block text-xs text-muted">{FORMATS[resume.source_format]}, added {day(resume.created_at)}</span>
+                  <span className="block text-xs text-muted">{FORMATS[resume.source_format]}, added <When at={resume.created_at} /></span>
                 </span>
                 {!resume.confirmed && <span className="badge bg-warn-soft text-warn">Check the import</span>}
               </Link>

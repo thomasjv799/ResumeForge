@@ -131,3 +131,16 @@ class Usage(Base):
     tokens_in: Mapped[int] = mapped_column(default=0)
     tokens_out: Mapped[int] = mapped_column(default=0)
     cost_usd: Mapped[float] = mapped_column(default=0)
+
+
+class DailyUse(Base):
+    """What counts towards the daily limits. Kept apart from the work, so deleting work or an account doesn't reset them.
+
+    Rows go after two days. `person` is a hash, so it names nobody once an account is gone.
+    """
+
+    __tablename__ = "daily_uses"
+    person: Mapped[str] = mapped_column(String(64), primary_key=True)
+    day: Mapped[date] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16), primary_key=True)  # tailoring, message
+    used: Mapped[int] = mapped_column(default=0)

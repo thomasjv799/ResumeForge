@@ -109,7 +109,7 @@ def make_client(engine, database_url, ai):
         return client
 
     with engine.begin() as db:
-        db.execute(text("truncate app.profiles, app.usage cascade"))
+        db.execute(text("truncate app.profiles, app.usage, app.daily_uses cascade"))
     yield make
     for client in clients:
         client.__exit__(None, None, None)

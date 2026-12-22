@@ -2847,6 +2847,10 @@
             ],
             "title": "Status"
           },
+          "saved": {
+            "type": "boolean",
+            "title": "Saved"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -2862,6 +2866,7 @@
           "job_title",
           "company",
           "status",
+          "saved",
           "created_at"
         ],
         "title": "TailoringSummary"

@@ -30,8 +30,8 @@ def local_sign_in(config: Config) -> ConnectorToken:
 def me(user: User, db: Db, config: Config) -> Me:
     return Me(
         email=user.email, display_name=user.name, local_mode=config.auth_mode == "local", ai_connected=config.ai_enabled,
-        ai_model=config.ai_model, tailorings_used=limits.tailorings_today(db, user.id), tailorings_limit=config.daily_tailorings,
-        messages_used=limits.messages_today(db, user.id), messages_limit=config.daily_messages, resets_at=limits.resets_at(),
+        ai_model=config.ai_model, tailorings_used=limits.used_today(db, user.id, "tailoring"), tailorings_limit=config.daily_tailorings,
+        messages_used=limits.used_today(db, user.id, "message"), messages_limit=config.daily_messages, resets_at=limits.resets_at(),
         connector_url=f"{config.site_url.rstrip('/')}/mcp")
 
 

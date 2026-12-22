@@ -52,7 +52,8 @@ def tailoring_summaries(db, owner: UUID, job_id: UUID | None = None, limit: int 
     if job_id:
         query = query.where(Tailoring.job_id == job_id)
     return [TailoringSummary(id=t.id, job_id=j.id, resume_id=r.id, resume_name=r.name, job_title=j.title,
-                             company=j.company, status=t.status, created_at=t.created_at) for t, j, r in db.execute(query)]
+                             company=j.company, status=t.status, saved=t.result_version_id is not None,
+                             created_at=t.created_at) for t, j, r in db.execute(query)]
 
 
 @router.get("/{job_id}")

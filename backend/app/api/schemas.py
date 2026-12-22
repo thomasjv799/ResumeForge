@@ -77,6 +77,7 @@ class TailoringSummary(BaseModel):
     job_title: str
     company: str
     status: Literal["running", "ready", "failed"]
+    saved: bool
     created_at: datetime
 
 

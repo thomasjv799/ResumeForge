@@ -3,10 +3,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { call, download } from "@/lib/client";
-import { day } from "@/lib/format";
 import type { ResumeDetail as Detail, Template, Version } from "@/lib/types";
 import { ImportCheck } from "./import-check";
 import { PdfPreview } from "./pdf-preview";
+import { When } from "./when";
 import { ConfirmButton, PageHeader, Problem, useAction } from "./ui";
 
 export function ResumeDetail({ detail, templates }: { detail: Detail; templates: Template[] }) {
@@ -78,7 +78,7 @@ export function ResumeDetail({ detail, templates }: { detail: Detail; templates:
                 <li key={v.id}>
                   <button type="button" aria-pressed={v.id === version.id} onClick={() => setChosen(v.id)}
                     className={`flex w-full justify-between px-5 py-3 text-left text-sm ${v.id === version.id ? "bg-accent-soft font-medium text-accent" : "hover:bg-canvas"}`}>
-                    <span>Version {v.number}{v.job_id && ", tailored"}</span><span className="text-xs">{day(v.created_at)}</span>
+                    <span>Version {v.number}{v.job_id && ", tailored"}</span><span className="text-xs"><When at={v.created_at} /></span>
                   </button>
                 </li>
               ))}

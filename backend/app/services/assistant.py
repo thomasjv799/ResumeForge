@@ -51,8 +51,7 @@ def ask(db: Session, ai: AI, owner: UUID, tailoring_id: UUID, question: str) -> 
     if state.tailoring.status != "ready":
         raise Invalid("Wait until the edits are ready.")
     earlier = messages(db, owner, tailoring_id)[-12:]
-    limits.one_at_a_time(db, owner)
-    limits.check_messages(db, ai.settings, owner)
+    day = limits.use(db, ai.settings, owner, "message")
     asked = ChatMessage(owner_id=owner, tailoring_id=tailoring_id, role="user", content=question)
     db.add(asked)
     db.commit()
@@ -60,7 +59,8 @@ def ask(db: Session, ai: AI, owner: UUID, tailoring_id: UUID, question: str) -> 
         answer = _answer(db, ai, owner, state, earlier, question)
     except Exception:
         db.rollback()
-        db.delete(asked)  # a failed message doesn't use up the limit
+        db.delete(asked)
+        limits.give_back(db, owner, "message", day)
         db.commit()
         raise
     reply = ChatMessage(owner_id=owner, tailoring_id=tailoring_id, role="assistant", content=answer)

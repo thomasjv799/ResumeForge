@@ -27,12 +27,12 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
           <Link href="/dashboard" aria-label="Resume Forge dashboard"><Logo /></Link>
           <form action={signOut} className="lg:hidden"><button className="link text-sm">Sign out</button></form>
         </div>
-        <nav aria-label="Main" className="flex gap-1 overflow-x-auto px-3 py-2 lg:flex-col">
+        <nav aria-label="Main" className="flex overflow-x-auto px-3 py-2 sm:gap-1 lg:flex-col">
           {PAGES.map(([href, label, Icon]) => {
             const here = path.startsWith(href);
             return (
               <Link key={href} href={href} aria-current={here ? "page" : undefined}
-                className={`flex min-h-10 shrink-0 items-center gap-3 rounded-lg px-3 text-sm ${here ? "bg-accent-soft font-semibold text-accent" : "text-muted hover:bg-canvas hover:text-ink"}`}>
+                className={`flex min-h-10 shrink-0 items-center gap-3 rounded-lg px-2.5 text-sm sm:px-3 ${here ? "bg-accent-soft font-semibold text-accent" : "text-muted hover:bg-canvas hover:text-ink"}`}>
                 <Icon size={18} aria-hidden className="max-sm:hidden" />{label}
               </Link>
             );

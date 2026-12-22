@@ -9,7 +9,7 @@ const CHECKS = {
   passed: { label: "No new claims found", look: "bg-good-soft text-good", Icon: ShieldCheck },
   confirmed: { label: "You confirmed this", look: "bg-good-soft text-good", Icon: ShieldCheck },
   unverified: { label: "Not fully checked", look: "bg-info-soft text-info", Icon: CircleHelp },
-  flagged: { label: "Adds a claim", look: "bg-warn-soft text-warn", Icon: TriangleAlert },
+  flagged: { label: "Changes a claim", look: "bg-warn-soft text-warn", Icon: TriangleAlert },
 };
 const AUTHORS = { ai: "AI", rules: "Simple rules", assistant: "Assistant", connector: "Connected AI app", person: "You" };
 
@@ -35,7 +35,7 @@ export function EditCard({ edit, section, locked, actions }: { edit: Edit; secti
         <p className="mt-3 text-sm leading-6 break-words">
           {changes(edit.old_text, edit.new_text).map((part, n) =>
             part.kind === "same" ? <span key={n}>{part.text}</span>
-              : part.kind === "gone" ? <del key={n} className="bg-bad-soft text-bad">{part.text}</del>
+              : part.kind === "gone" ? <del key={n} className="mr-1 bg-bad-soft text-bad">{part.text}</del>
                 : <ins key={n} className="bg-good-soft text-good no-underline">{part.text}</ins>)}
         </p>
       ) : (
@@ -51,7 +51,7 @@ export function EditCard({ edit, section, locked, actions }: { edit: Edit; secti
       {edit.reason && <p className="mt-2 text-sm text-muted">{edit.reason}{edit.requirement && ` For: ${edit.requirement}.`}</p>}
       {edit.check_status === "flagged" && edit.claims.length > 0 && (
         <div className="mt-3 rounded-lg bg-warn-soft px-3 py-2.5 text-sm text-warn">
-          <p className="font-medium">Your resume doesn&apos;t say this:</p>
+          <p className="font-medium">This changes what you claim:</p>
           <ul className="mt-1 list-disc pl-5">{edit.claims.map((claim) => <li key={claim}>{claim}</li>)}</ul>
         </div>
       )}

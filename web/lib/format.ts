@@ -1,12 +1,22 @@
-const long = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const options = { day: "numeric", month: "short", year: "numeric" } as const;
+const local = new Intl.DateTimeFormat("en-GB", options);
+const utc = new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" });
 
-export function day(value: string): string {
-  return long.format(new Date(value));
+/** A plain date such as 2026-12-22 is always that day. For a moment in time, use <When>. */
+export function day(value: string, here = false): string {
+  return (here ? local : utc).format(new Date(value));
+}
+
+/** Limits start again within a day, so the time is enough. */
+export function resetTime(value: string, here = false): string {
+  const time = new Date(value).toLocaleTimeString(here ? [] : "en-GB", { hour: "numeric", minute: "2-digit", ...(here ? {} : { timeZone: "UTC" }) });
+  return here ? time : `${time} UTC`;
 }
 
 /** Splits two lines into the words they share and the words that changed. */
 export function changes(before: string, after: string): { text: string; kind: "same" | "gone" | "new" }[] {
-  const a = before.split(/(\s+)/), b = after.split(/(\s+)/);
+  const words = (line: string) => line.split(/(\s+|[,.;:()])/).filter(Boolean);
+  const a = words(before), b = words(after);
   const common = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
   for (let i = a.length - 1; i >= 0; i--)
     for (let j = b.length - 1; j >= 0; j--)

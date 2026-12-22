@@ -3,6 +3,7 @@
 import logging
 import re
 from dataclasses import dataclass
+from datetime import UTC
 from uuid import UUID
 
 from pydantic import BaseModel
@@ -101,8 +102,7 @@ def start(db: Session, ai: AI, owner: UUID, resume_id: UUID, job_id: UUID, entra
         raise Invalid("Add the job description first.")
     if len(job.description.strip()) < 40:
         raise Invalid("The job description is too short. Paste the whole posting.")
-    limits.one_at_a_time(db, owner)
-    limits.check_tailorings(db, ai.settings, owner)
+    limits.use(db, ai.settings, owner, "tailoring")
     if ai.enabled and entrance == "site":
         ai.check_budget(db)
     tailoring = Tailoring(owner_id=owner, version_id=version.id, job_id=job.id, entrance=entrance)
@@ -134,14 +134,20 @@ def run(sessions: sessionmaker[Session], ai: AI, owner: UUID, tailoring_id: UUID
             if not isinstance(error, AppError):
                 log.exception("Tailoring failed")
             message = error.message if isinstance(error, AppError) else "Something went wrong. Please try again."
-            db.execute(update(Tailoring).where(Tailoring.id == tailoring_id).values(status="failed", error=message))
-            db.commit()
+            _fail(db, message, Tailoring.id == tailoring_id)
 
 
 def fail_interrupted(db: Session) -> None:
     """Runs live in this process, so any still marked as running were cut off by a restart."""
-    db.execute(update(Tailoring).where(Tailoring.status == "running").values(
-        status="failed", error="This was interrupted. Please try again."))
+    _fail(db, "This was interrupted. Please try again.")
+
+
+def _fail(db: Session, message: str, *which) -> None:
+    """Gives the use back too, unless the person deleted the tailoring while it ran."""
+    failed = db.execute(update(Tailoring).where(Tailoring.status == "running", *which).values(status="failed", error=message)
+                        .returning(Tailoring.owner_id, Tailoring.created_at)).all()
+    for owner, started in failed:
+        limits.give_back(db, owner, "tailoring", started.astimezone(UTC).date())
     db.commit()
 
 

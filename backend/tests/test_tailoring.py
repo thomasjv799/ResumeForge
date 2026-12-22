@@ -166,6 +166,17 @@ def test_the_daily_limit_holds_when_requests_arrive_together(make_client):
     assert client.get(f"/api/v1/tailorings/{done}/preview.pdf").status_code == 200  # saved work still works
 
 
+def test_deleting_work_or_the_account_does_not_reset_the_limit(make_client):
+    client = make_client(daily_tailorings=2)
+    for path in ("job", "resume"):
+        done = tailor(client)
+        assert client.delete(f"/api/v1/{path}s/{done[path]['id']}").status_code == 204
+    assert client.get("/api/v1/me").json()["tailorings_used"] == 2
+    client.delete("/api/v1/me")
+    body = {"resume_id": add_resume(client)["id"], "job_id": add_job(client)["id"]}
+    assert client.post("/api/v1/tailorings", json=body).status_code == 429
+
+
 def test_the_monthly_cap_stops_new_ai_work(make_client, ai):
     client = make_client(ai_model="test", monthly_ai_budget_usd=0.5)
     resume, job = add_resume(client), add_job(client)
@@ -183,6 +194,7 @@ def test_a_restart_marks_unfinished_runs_as_failed(make_client, engine):
         db.execute(text("update app.tailorings set status = 'running'"))
     again = make_client()
     assert again.get(f"/api/v1/tailorings/{done['id']}").json()["status"] == "failed"
+    assert again.get("/api/v1/me").json()["tailorings_used"] == 0
 
 
 def test_an_unchecked_import_or_empty_job_cannot_be_tailored(client):

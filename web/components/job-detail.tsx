@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { call } from "@/lib/client";
-import { day } from "@/lib/format";
 import { STATUSES, type Job, type JobDetail as Detail, type Status } from "@/lib/types";
 import { JobForm } from "./job-form";
 import { RequirementsEditor } from "./requirements-editor";
 import { TailoringList } from "./tailoring-list";
+import { When } from "./when";
 import { ConfirmButton, Dialog, PageHeader, Problem, StatusBadge, useAction } from "./ui";
 
 function Application({ detail, job, onSaved }: { detail: Detail; job: Job; onSaved: (job: Job) => void }) {
@@ -111,7 +111,7 @@ export function JobDetail({ detail }: { detail: Detail }) {
             <h2>History</h2>
             <ol className="mt-3 space-y-2 text-sm">
               {detail.history.map((event) => (
-                <li key={event.id} className="flex justify-between gap-3"><span>{STATUSES[event.to_status]}</span><time className="text-muted" dateTime={event.created_at}>{day(event.created_at)}</time></li>
+                <li key={event.id} className="flex justify-between gap-3"><span>{STATUSES[event.to_status]}</span><span className="text-muted"><When at={event.created_at} /></span></li>
               ))}
             </ol>
           </section>

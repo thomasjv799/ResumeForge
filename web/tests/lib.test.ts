@@ -11,7 +11,7 @@ describe("where to go after signing in", () => {
 describe("marking what changed", () => {
   it("shows only the changed words", () => {
     expect(changes("moved to K8s, fast", "moved to Kubernetes, fast")).toEqual([
-      { text: "moved to ", kind: "same" }, { text: "K8s,", kind: "gone" }, { text: "Kubernetes,", kind: "new" }, { text: " fast", kind: "same" },
+      { text: "moved to ", kind: "same" }, { text: "K8s", kind: "gone" }, { text: "Kubernetes", kind: "new" }, { text: ", fast", kind: "same" },
     ]);
   });
   it("always adds back up to both lines", () => {
