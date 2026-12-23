@@ -1,0 +1,16 @@
+{
+	admin off
+	auto_https off
+}
+
+# Cloud Run handles HTTPS. This answers only to the site's own name.
+http://{$SITE_HOST}:8080 {
+	request_body {
+		max_size 6MB
+	}
+	encode zstd gzip
+
+	@connector path /mcp /mcp/* /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/*
+	reverse_proxy @connector 127.0.0.1:8000
+	reverse_proxy 127.0.0.1:3000
+}

@@ -1,0 +1,12 @@
+# Copy to terraform.tfvars, which git ignores. With none of it, the site is a local trial at http://localhost:8080.
+site_url                 = "https://resume.example.com"
+supabase_url             = "https://YOUR-PROJECT.supabase.co"
+supabase_publishable_key = ""
+
+# Leave out to keep the data in a database on this computer.
+# database_url = "postgresql://..."
+
+# AI on the website. OpenRouter needs ai_api_key as well.
+# ai_model    = ""
+# ai_api_key  = ""
+# ai_base_url = "http://host.docker.internal:11434/v1" # a model on this computer, with no key

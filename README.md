@@ -52,6 +52,7 @@ Steps 1 to 5 have not been tried with a real project yet.
 | `web/` | The website. Next.js |
 | `backend/` | API, assistant, MCP connector and all the rules. Python, FastAPI, Postgres |
 | `documents/` | Reads uploads and builds PDFs, with no internet, no secrets and each build confined to its own folder |
+| `infra/` | Terraform for [hosting it](infra/README.md) yourself, on AWS or on Google Cloud Run |
 
 Building PDFs needs Linux 5.13 or later with Landlock, which Docker Desktop has.
 

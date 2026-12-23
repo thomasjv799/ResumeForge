@@ -45,6 +45,22 @@ jobs:
       - name: The API types are up to date
         run: npm run api:types && git diff --exit-code lib/api-types.ts
 
+  infra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        setup: [self-host, aws, cloud-run]
+    defaults: { run: { working-directory: "infra/${{ matrix.setup }}" } }
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: hashicorp/setup-terraform@v4.0.1
+        with: { terraform_version: 1.17.3 }
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -lockfile=readonly
+      - run: terraform validate
+      - run: terraform test
+
   whole-app:
     runs-on: ubuntu-latest
     timeout-minutes: 40

@@ -212,3 +212,11 @@ node_modules/
 .next/
 next-env.d.ts
 *.tsbuildinfo
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log

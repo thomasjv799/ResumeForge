@@ -1,0 +1,65 @@
+# Runs on the AWS server. Like the compose.yaml for your own computer, but with published images, HTTPS and no database.
+name: resume-forge
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    user: "1000:1000"
+    environment: { DOMAIN: "${DOMAIN}", XDG_DATA_HOME: /certificates, XDG_CONFIG_HOME: /tmp }
+    ports: ["80:8080", "443:8443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certificates:/certificates
+    depends_on:
+      web: { condition: service_healthy }
+      backend: { condition: service_healthy }
+    restart: unless-stopped
+
+  web:
+    image: ${IMAGE_PREFIX}-web:${IMAGE_TAG}
+    environment:
+      BACKEND_URL: http://backend:8000
+      SITE_URL: https://${DOMAIN}
+      AUTH_MODE: supabase
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  backend:
+    image: ${IMAGE_PREFIX}-backend:${IMAGE_TAG}
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000 --no-access-log"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      DOCUMENTS_URL: http://documents:8001
+      SITE_URL: https://${DOMAIN}
+      AUTH_MODE: supabase
+      SUPABASE_URL: ${SUPABASE_URL}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_CHECK_MODEL: ${AI_CHECK_MODEL:-}
+      DAILY_TAILORINGS: ${DAILY_TAILORINGS}
+      DAILY_MESSAGES: ${DAILY_MESSAGES}
+      MONTHLY_AI_BUDGET_USD: ${MONTHLY_AI_BUDGET_USD}
+    networks: [default, sealed]
+    depends_on:
+      documents: { condition: service_healthy }
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  # Opens files from strangers, so it gets no internet, no secrets and no writable disk.
+  documents:
+    image: ${IMAGE_PREFIX}-documents:${IMAGE_TAG}
+    networks: [sealed]
+    read_only: true
+    tmpfs: ["/tmp:size=256m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 128
+    restart: unless-stopped
+
+networks:
+  sealed: { internal: true }
