@@ -43,10 +43,21 @@ data "aws_iam_policy_document" "assume" {
   }
 }
 
-data "aws_iam_policy_document" "secrets" {
+data "aws_iam_policy_document" "server" {
   statement {
     actions   = ["ssm:GetParameter"]
     resources = [for p in aws_ssm_parameter.secret : p.arn]
+  }
+  # Session Manager. AWS's ready-made policy for it could also read every other secret in the account.
+  statement {
+    actions = [
+      "ssm:UpdateInstanceInformation",
+      "ssmmessages:CreateControlChannel",
+      "ssmmessages:CreateDataChannel",
+      "ssmmessages:OpenControlChannel",
+      "ssmmessages:OpenDataChannel",
+    ]
+    resources = ["*"]
   }
 }
 
@@ -55,15 +66,10 @@ resource "aws_iam_role" "server" {
   assume_role_policy = data.aws_iam_policy_document.assume.json
 }
 
-resource "aws_iam_role_policy" "secrets" {
-  name   = "read-secrets"
+resource "aws_iam_role_policy" "server" {
+  name   = var.name
   role   = aws_iam_role.server.id
-  policy = data.aws_iam_policy_document.secrets.json
-}
-
-resource "aws_iam_role_policy_attachment" "session_manager" {
-  role       = aws_iam_role.server.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+  policy = data.aws_iam_policy_document.server.json
 }
 
 resource "aws_iam_instance_profile" "server" {
@@ -207,7 +213,6 @@ resource "aws_instance" "server" {
     aws_eip.server,
     aws_route_table_association.public,
     aws_vpc_security_group_egress_rule.all,
-    aws_iam_role_policy.secrets,
-    aws_iam_role_policy_attachment.session_manager,
+    aws_iam_role_policy.server,
   ]
 }

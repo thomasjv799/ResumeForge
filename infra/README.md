@@ -46,7 +46,8 @@ docker exec resume-forge-db pg_dump -U postgres postgres > backup.sql
 ```
 
 `terraform destroy` refuses to run while the database is here, because it would delete everyone's resumes. To do it on
-purpose, remove the `prevent_destroy` line in `main.tf` first.
+purpose, remove the `prevent_destroy` line in `main.tf` first. The same goes for setting `database_url` later, which also
+removes this database. Back it up and move the data first.
 
 Terraform saves this setup's passwords and keys in `terraform.tfstate`. Git ignores it. Keep it private.
 
@@ -88,7 +89,9 @@ whether Cloud Run has it. If it doesn't, the service refuses to start and this c
 terraform apply -target=google_cloud_run_v2_service.documents
 ```
 
-If that works, run `terraform apply` for the rest. The address is a `run.app` one until you connect a domain and set `site_url`.
+If that works, run `terraform apply` for the rest. The site's service gives two of its containers half a processor each.
+Google's own example does that, but its rules can be read as not allowing it here. If Google refuses, change both
+`500m` values in `main.tf` to `1000m`, which adds about $47 a month. The address is a `run.app` one until you connect a domain and set `site_url`.
 
 ## Checking a change
 

@@ -20,7 +20,6 @@ resource "docker_image" "app" {
   name     = "${var.name}-${each.key}:${each.value}"
   build {
     context = "${local.root}/${each.key}"
-    builder = "default"
   }
   lifecycle {
     create_before_destroy = true
