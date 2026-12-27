@@ -1,0 +1,27 @@
+# Builds the three images that the Cloud Run and AWS setups in infra/ run. They're as public as this repository.
+name: Publish images
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: images-${{ github.ref }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      matrix:
+        part: [web, backend, documents]
+    env:
+      IMAGE: ghcr.io/thomasjv799/resumeforge-${{ matrix.part }}:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+        env: { TOKEN: "${{ github.token }}" }
+      - run: docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --tag "$IMAGE" ${{ matrix.part }}
+      - run: docker push "$IMAGE"

@@ -1,0 +1,49 @@
+#!/bin/bash
+# Runs once, when the server is created. Its log is /var/log/cloud-init-output.log
+# Secrets version ${secrets_version}
+set -euo pipefail
+
+retry() {
+  for _ in $(seq 30); do "$@" && return; sleep 10; done
+  return 1
+}
+
+retry apt-get update
+retry env DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io docker-compose-v2
+retry snap install aws-cli --classic
+
+mkdir -p /etc/docker
+echo '{"log-driver": "local"}' > /etc/docker/daemon.json # keeps container logs from filling the disk
+systemctl restart docker
+
+mkdir -p /opt/resume-forge/certificates
+cd /opt/resume-forge
+chown 1000:1000 certificates
+
+cat > compose.yaml <<'END_OF_FILE'
+${compose}
+END_OF_FILE
+
+cat > Caddyfile <<'END_OF_FILE'
+${caddyfile}
+END_OF_FILE
+
+install -m 600 /dev/null .env
+cat > .env <<'END_OF_FILE'
+%{ for name, value in settings ~}
+${name}='${value}'
+%{ endfor ~}
+END_OF_FILE
+
+secret() {
+  /snap/bin/aws ssm get-parameter --region ${region} --with-decryption --name "${parameter_prefix}/$1" --query Parameter.Value --output text > ".secret"
+}
+umask 077
+%{ for name in secret_names ~}
+retry secret ${name}
+printf "%s='%s'\n" ${name} "$(cat .secret)" >> .env
+%{ endfor ~}
+rm -f .secret
+
+retry docker compose pull --quiet
+docker compose up --detach --wait --wait-timeout 300

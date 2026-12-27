@@ -1,0 +1,21 @@
+{
+	admin off
+	# Ports inside the container. The server sends 80 and 443 here.
+	http_port 8080
+	https_port 8443
+	servers {
+		protocols h1 h2
+	}
+}
+
+# Gets its own HTTPS certificate, and answers only to its own name.
+{$DOMAIN} {
+	request_body {
+		max_size 6MB
+	}
+	encode zstd gzip
+
+	@connector path /mcp /mcp/* /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/*
+	reverse_proxy @connector backend:8000
+	reverse_proxy web:3000
+}

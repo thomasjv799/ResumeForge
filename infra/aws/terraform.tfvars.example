@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars, which git ignores.
+image_tag                = "full commit id from the Publish images workflow"
+domain                   = "resume.example.com"
+supabase_url             = "https://YOUR-PROJECT.supabase.co"
+supabase_publishable_key = ""
+database_url             = "postgresql://..." # Supabase's session pooler address
+
+# AI on the website. Leave both out to run without it.
+# ai_model   = ""
+# ai_api_key = ""
