@@ -6,6 +6,7 @@ import { useState } from "react";
 import { call } from "@/lib/client";
 import { STATUSES, type Job, type JobDetail as Detail, type Status } from "@/lib/types";
 import { JobForm } from "./job-form";
+import { JobMatch } from "./match";
 import { RequirementsEditor } from "./requirements-editor";
 import { TailoringList } from "./tailoring-list";
 import { When } from "./when";
@@ -82,6 +83,7 @@ export function JobDetail({ detail }: { detail: Detail }) {
       </PageHeader>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
+          <JobMatch job={job} versions={detail.versions} />
           {detail.tailorings.length > 0 && (
             <section className="panel overflow-hidden"><h2 className="border-b border-line px-5 py-3.5">Tailorings</h2><TailoringList items={detail.tailorings} /></section>
           )}

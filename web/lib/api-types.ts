@@ -159,6 +159,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/{job_id}/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check Match
+         * @description How well a resume fits this job. Doesn't use AI or count towards the daily limit.
+         */
+        get: operations["check_match_api_v1_jobs__job_id__match_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs/{job_id}/application": {
         parameters: {
             query?: never;
@@ -798,6 +818,13 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** MatchOut */
+        MatchOut: {
+            version: components["schemas"]["VersionOut"];
+            /** Estimate */
+            estimate: boolean;
+            score: components["schemas"]["Score"];
+        };
         /** Me */
         Me: {
             /** Email */
@@ -1399,6 +1426,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_match_api_v1_jobs__job_id__match_get: {
+        parameters: {
+            query: {
+                resume_id: string;
+            };
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchOut"];
+                };
             };
             /** @description Validation Error */
             422: {

@@ -5,10 +5,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from app.api.deps import Pages
-from app.api.schemas import EventOut, JobDetail, JobOut, JobVersion, TailoringSummary
+from app.api.schemas import EventOut, JobDetail, JobOut, JobVersion, MatchOut, TailoringSummary
 from app.core.auth import Db, User
 from app.db.models import Job, Resume, ResumeVersion, Tailoring
-from app.services import jobs
+from app.services import jobs, tailoring
 from app.services.jobpage import JobPage
 from app.services.profiles import owned
 from app.services.score import Requirement
@@ -68,6 +68,12 @@ def get_job(job_id: UUID, user: User, db: Db) -> JobDetail:
     return JobDetail(job=JobOut.model_validate(job), versions=versions,
                      history=[EventOut.model_validate(e) for e in jobs.history(db, job)],
                      tailorings=tailoring_summaries(db, user.id, job.id))
+
+
+@router.get("/{job_id}/match")
+def check_match(job_id: UUID, resume_id: UUID, user: User, db: Db) -> MatchOut:
+    """How well a resume fits this job. Doesn't use AI or count towards the daily limit."""
+    return MatchOut.model_validate(tailoring.match(db, user.id, resume_id, job_id))
 
 
 @router.put("/{job_id}")

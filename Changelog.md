@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- A match score before tailoring, on the job page, the new tailoring page and in the connector. It doesn't use AI or a daily tailoring.
 - Terraform for hosting on your own computer, on AWS or on Google Cloud Run, in `infra/`.
 - A workflow that publishes the container images when `main` changes.
 

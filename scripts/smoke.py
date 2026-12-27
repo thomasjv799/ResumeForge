@@ -58,6 +58,9 @@ try:
             got = web.get(f"/api/backend/versions/{made_version}/export.{kind}")
             step(f"{template} template as {kind}", start in got.content[:200], got.text[:300])
 
+    match = web.get(f"/api/backend/jobs/{job['id']}/match", params={"resume_id": resume["id"]})
+    step("match before tailoring", match.is_success and match.json()["score"]["value"] == 50, match.text[:300])
+
     started = web.post("/api/backend/tailorings", json={"resume_id": resume["id"], "job_id": job["id"]})
     if started.status_code == 429:
         print("skip  tailoring (today's limit is used)")

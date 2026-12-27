@@ -143,6 +143,12 @@ class EditOut(Out):
     decision: Literal["pending", "accepted", "rejected"]
 
 
+class MatchOut(Out):
+    version: VersionOut
+    estimate: bool
+    score: Score
+
+
 class TailoringOut(BaseModel):
     id: UUID
     status: Literal["running", "ready", "failed"]
