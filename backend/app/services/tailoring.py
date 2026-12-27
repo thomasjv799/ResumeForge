@@ -83,6 +83,33 @@ class State:
         return score(wanted, before), score(wanted, resumes.text_lines(*self.content()))
 
 
+@dataclass
+class Match:
+    version: ResumeVersion
+    estimate: bool  # the job hasn't been read yet, so only skills named in the posting count
+    score: Score
+
+
+def _pair(db: Session, owner: UUID, resume_id: UUID, job_id: UUID) -> tuple[ResumeVersion, Job]:
+    """The resume's latest version and the job, once both are complete enough to compare."""
+    resume, job = owned(db, Resume, owner, resume_id), owned(db, Job, owner, job_id)
+    if not resume.confirmed:
+        raise Invalid("Check the imported resume first.")
+    if not job.description.strip():
+        raise Invalid("Add the job description first.")
+    if len(job.description.strip()) < 40:
+        raise Invalid("The job description is too short. Paste the whole posting.")
+    return resumes.latest(db, resume), job
+
+
+def match(db: Session, owner: UUID, resume_id: UUID, job_id: UUID) -> Match:
+    """Scores a resume without tailoring it. Saves nothing: saved requirements would stop the AI from reading the job later."""
+    version, job = _pair(db, owner, resume_id, job_id)
+    wanted = jobs.requirements(job)
+    return Match(version, not wanted, score(wanted or from_rules(job.description),
+                                            resumes.text_lines(version.source, version.fields)))
+
+
 def load(db: Session, owner: UUID, tailoring_id: UUID, *, lock: bool = False) -> State:
     tailoring = owned(db, Tailoring, owner, tailoring_id, lock=lock)
     version = owned(db, ResumeVersion, owner, tailoring.version_id)
@@ -92,16 +119,9 @@ def load(db: Session, owner: UUID, tailoring_id: UUID, *, lock: bool = False) ->
 
 
 def start(db: Session, ai: AI, owner: UUID, resume_id: UUID, job_id: UUID, entrance: str) -> Tailoring:
-    resume, job = owned(db, Resume, owner, resume_id), owned(db, Job, owner, job_id)
-    if not resume.confirmed:
-        raise Invalid("Check the imported resume first.")
-    version = resumes.latest(db, resume)
+    version, job = _pair(db, owner, resume_id, job_id)
     if not resumes.pieces(version):
         raise Invalid("We couldn't find any lines to edit in this resume.")
-    if not job.description.strip():
-        raise Invalid("Add the job description first.")
-    if len(job.description.strip()) < 40:
-        raise Invalid("The job description is too short. Paste the whole posting.")
     limits.use(db, ai.settings, owner, "tailoring")
     if ai.enabled and entrance == "site":
         ai.check_budget(db)

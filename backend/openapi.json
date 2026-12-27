@@ -409,6 +409,65 @@
         }
       }
     },
+    "/api/v1/jobs/{job_id}/match": {
+      "get": {
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "Check Match",
+        "description": "How well a resume fits this job. Doesn't use AI or count towards the daily limit.",
+        "operationId": "check_match_api_v1_jobs__job_id__match_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "resume_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Resume Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/jobs/{job_id}/application": {
       "patch": {
         "tags": [
@@ -2305,6 +2364,27 @@
           "url"
         ],
         "title": "Link"
+      },
+      "MatchOut": {
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/VersionOut"
+          },
+          "estimate": {
+            "type": "boolean",
+            "title": "Estimate"
+          },
+          "score": {
+            "$ref": "#/components/schemas/Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "estimate",
+          "score"
+        ],
+        "title": "MatchOut"
       },
       "Me": {
         "properties": {

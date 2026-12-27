@@ -16,6 +16,7 @@ export type Tailoring = S["TailoringOut"];
 export type TailoringSummary = S["TailoringSummary"];
 export type Edit = S["EditOut"];
 export type Score = S["Score"];
+export type Match = S["MatchOut"];
 export type Message = S["MessageOut"];
 export type Status = Job["status"];
 

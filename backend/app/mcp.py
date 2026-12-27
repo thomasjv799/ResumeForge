@@ -24,6 +24,7 @@ from app.core.errors import AppError, Conflict
 from app.db.models import Job, Resume, ResumeVersion
 from app.services import jobs, resumes, tailoring
 from app.services.profiles import ensure_profile, owned
+from app.services.score import Score
 
 INSTRUCTIONS = f"""Resume Forge keeps a person's resumes, saved jobs and tailorings.
 To tailor a resume: call list_resumes and list_jobs (or save_job), then start_tailoring. Write the edits yourself and send
@@ -70,14 +71,17 @@ def build_connector(app: FastAPI) -> MCPServer:
         except ValidationError as error:
             raise ToolError("; ".join(e["msg"] for e in error.errors())) from error
 
+    def evidence(score: Score) -> list[dict]:
+        return [{"text": e.requirement.text, "required": e.requirement.required, "status": e.status, "evidence": e.quote}
+                for e in score.evidence]
+
     def describe(state: tailoring.State) -> dict:
         before, after = state.scores()
         return {
             "id": str(state.tailoring.id), "status": state.tailoring.status, "error": state.tailoring.error,
             "job": f"{state.job.title} at {state.job.company}", "resume": state.resume.name,
             "match_score_before": before.value, "match_score_now": after.value,
-            "requirements": [{"text": e.requirement.text, "required": e.requirement.required, "status": e.status,
-                              "evidence": e.quote} for e in after.evidence],
+            "requirements": evidence(after),
             "edits": [{"id": str(e.id), "piece_id": e.piece_id, "old_text": e.old_text, "new_text": e.new_text,
                        "reason": e.reason, "check": e.check_status, "warnings": e.claims, "decision": e.decision}
                       for e in state.edits],
@@ -136,6 +140,16 @@ def build_connector(app: FastAPI) -> MCPServer:
             return job_line(jobs.update_application(db, owner, job_id, jobs.ApplicationUpdate(
                 revision=job.revision, status=status or job.status, applied_on=applied_on or job.applied_on,
                 notes=job.notes if notes is None else notes, submitted_version_id=job.submitted_version_id)))
+        return work(action)
+
+    @server.tool()
+    def check_match(resume_id: UUID, job_id: UUID) -> dict:
+        """See how well a resume fits a saved job before tailoring, and which requirements are missing. Doesn't count towards
+        the daily limit. A quick estimate only looks for skills named in the posting."""
+        def action(db: Session, owner: UUID) -> dict:
+            found = tailoring.match(db, owner, resume_id, job_id)
+            return {"match_score": found.score.value, "quick_estimate": found.estimate, "resume_version": found.version.number,
+                    "requirements": evidence(found.score)}
         return work(action)
 
     @server.tool()
